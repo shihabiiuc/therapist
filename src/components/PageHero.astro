@@ -1,0 +1,34 @@
+---
+import type { Crumb } from '../lib/seo';
+
+export interface Props {
+  title: string;
+  eyebrow?: string;
+  lead?: string;
+  /** Breadcrumb trail, excluding the current page. */
+  crumbs?: Crumb[];
+}
+
+const { title, eyebrow, lead, crumbs = [] } = Astro.props;
+---
+
+<section class="page-hero">
+  <div class="container page-hero__inner">
+    {
+      crumbs.length > 0 && (
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <ol>
+            {crumbs.map((crumb) => (
+              <li><a href={crumb.href}>{crumb.label}</a></li>
+            ))}
+            <li aria-current="page">{title}</li>
+          </ol>
+        </nav>
+      )
+    }
+    {eyebrow && <p class="eyebrow hero-in">{eyebrow}</p>}
+    <h1 class="page-hero__title hero-in hero-in--1">{title}</h1>
+    {lead && <p class="page-hero__lead hero-in hero-in--2">{lead}</p>}
+    <slot />
+  </div>
+</section>

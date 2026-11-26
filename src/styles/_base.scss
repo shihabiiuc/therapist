@@ -1,0 +1,617 @@
+// ------------------------------------------------------------
+// Base: reset, typography, layout helpers, buttons, shared
+// components and animations used on more than one page.
+// ------------------------------------------------------------
+@use 'variables' as *;
+
+// Reset ------------------------------------------------------
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--header-height) + 1rem);
+}
+
+// Page transitions are handled by Astro's <ClientRouter /> (see BaseLayout.astro):
+// the header and footer stay in place while the main content cross-fades.
+
+@include motion {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+img,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0 0 0.6em;
+  font-family: var(--font-heading);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(2.4rem, 1.6rem + 3.4vw, 4.1rem);
+}
+
+h2 {
+  font-size: clamp(1.85rem, 1.4rem + 1.8vw, 2.75rem);
+}
+
+h3 {
+  font-size: clamp(1.3rem, 1.15rem + 0.6vw, 1.55rem);
+}
+
+p {
+  margin: 0 0 1.1em;
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--color-primary-dark);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: color 0.2s ease;
+
+  &:hover {
+    color: var(--color-accent-dark);
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: var(--color-primary-soft);
+}
+
+address {
+  font-style: normal;
+}
+
+// Accessibility helpers --------------------------------------
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -100px;
+  z-index: 100;
+  padding: 0.75rem 1.25rem;
+  background: var(--color-primary);
+  color: #fff;
+  border-radius: var(--radius-sm);
+
+  &:focus {
+    top: 1rem;
+    color: #fff;
+  }
+}
+
+// Layout -----------------------------------------------------
+.container {
+  width: min(100% - (var(--gutter) * 2), $container);
+  margin-inline: auto;
+}
+
+.section {
+  padding-block: var(--section-space);
+}
+
+.section--tint {
+  background: var(--color-surface);
+}
+
+.section-head {
+  max-width: 40rem;
+  margin: 0 auto clamp(2.5rem, 5vw, 3.5rem);
+  text-align: center;
+}
+
+.section-title {
+  margin-bottom: 0.45em;
+}
+
+.section-lead {
+  color: var(--color-muted);
+  font-size: 1.08em;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+  color: var(--color-accent-dark);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+
+  &::before {
+    content: '';
+    width: 1.75rem;
+    height: 1px;
+    background: currentColor;
+  }
+}
+
+// Buttons ----------------------------------------------------
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0.75rem 1.6rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.98rem;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.25s $ease,
+    box-shadow 0.25s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+.btn--primary {
+  background: var(--color-primary);
+  color: #fff;
+  box-shadow: 0 8px 20px -10px rgb(67 81 56 / 0.7);
+
+  &:hover {
+    background: var(--color-primary-dark);
+    color: #fff;
+  }
+}
+
+.btn--ghost {
+  border-color: currentColor;
+  color: var(--color-primary-dark);
+
+  &:hover {
+    background: var(--color-primary-dark);
+    border-color: var(--color-primary-dark);
+    color: #fff;
+  }
+}
+
+.btn--light {
+  background: var(--color-white);
+  color: var(--color-primary-dark);
+
+  &:hover {
+    background: var(--color-sand);
+    color: var(--color-text);
+  }
+}
+
+.link-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  text-decoration: none;
+
+  &::after {
+    content: '→';
+    transition: transform 0.25s $ease;
+  }
+
+  &:hover::after {
+    transform: translateX(4px);
+  }
+}
+
+// Lists ------------------------------------------------------
+.check-list {
+  display: grid;
+  gap: 0.7rem;
+  margin: 1.5rem 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    position: relative;
+    padding-left: 2rem;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.3em;
+      width: 1.2rem;
+      height: 1.2rem;
+      border-radius: 50%;
+      background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%23435138' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+          center / 0.85rem no-repeat,
+        var(--color-primary-soft);
+    }
+  }
+}
+
+// Long-form content (Markdown) -------------------------------
+.prose {
+  max-width: 42rem;
+
+  h2 {
+    margin-top: 1.8em;
+    font-size: clamp(1.55rem, 1.3rem + 1vw, 2rem);
+  }
+
+  h3 {
+    margin-top: 1.5em;
+  }
+
+  > :first-child {
+    margin-top: 0;
+  }
+
+  ul,
+  ol {
+    padding-left: 1.25rem;
+    margin: 0 0 1.4em;
+  }
+
+  li {
+    margin-bottom: 0.55em;
+
+    &::marker {
+      color: var(--color-accent);
+    }
+  }
+
+  strong {
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  blockquote {
+    margin: 2em 0;
+    padding-left: 1.5rem;
+    border-left: 3px solid var(--color-accent);
+    font-family: var(--font-heading);
+    font-size: 1.25em;
+    font-style: italic;
+  }
+}
+
+// Inner page hero ---------------------------------------------
+.page-hero {
+  position: relative;
+  padding-block: clamp(3rem, 7vw, 5.5rem) clamp(2.5rem, 6vw, 4.5rem);
+  background:
+    radial-gradient(60rem 22rem at 85% 0%, rgb(180 112 79 / 0.1), transparent 70%),
+    radial-gradient(50rem 24rem at 0% 100%, rgb(85 101 76 / 0.1), transparent 70%),
+    var(--color-surface);
+  overflow: hidden;
+}
+
+.page-hero__inner {
+  max-width: 50rem;
+  text-align: center;
+}
+
+.page-hero__title {
+  margin-bottom: 0.35em;
+}
+
+.page-hero__lead {
+  max-width: 38rem;
+  margin-inline: auto;
+  color: var(--color-muted);
+  font-size: 1.12em;
+}
+
+.breadcrumbs {
+  margin-bottom: 1.5rem;
+  font-size: 0.875rem;
+
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    color: var(--color-muted);
+
+    &:not(:last-child)::after {
+      content: '/';
+      margin-left: 0.4rem;
+      opacity: 0.5;
+    }
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      color: var(--color-accent-dark);
+    }
+  }
+}
+
+// Service card (home + services archive) ----------------------
+.service-card {
+  &__link {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    background: var(--color-white);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+    color: inherit;
+    text-decoration: none;
+    box-shadow: var(--shadow-sm);
+    transition:
+      transform 0.4s $ease,
+      box-shadow 0.4s $ease;
+
+    &:hover {
+      color: inherit;
+      transform: translateY(-4px);
+      box-shadow: var(--shadow);
+    }
+  }
+
+  &__media {
+    overflow: hidden;
+    background: var(--color-sand);
+
+    img {
+      width: 100%;
+      transition: transform 0.8s $ease;
+    }
+  }
+
+  &--compact &__media img {
+    aspect-ratio: 16 / 11;
+    object-fit: cover;
+  }
+
+  &__link:hover &__media img {
+    transform: scale(1.04);
+  }
+
+  &__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 1.5rem 1.6rem 1.7rem;
+  }
+
+  &__title {
+    margin-bottom: 0.5rem;
+    font-size: clamp(1.3rem, 1.2rem + 0.5vw, 1.5rem);
+  }
+
+  &__excerpt {
+    color: var(--color-muted);
+  }
+
+  &__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: auto;
+    color: var(--color-primary-dark);
+    font-weight: 600;
+    font-size: 0.95rem;
+
+    svg {
+      transition: transform 0.3s $ease;
+    }
+  }
+
+  &__link:hover &__more svg {
+    transform: translateX(4px);
+  }
+}
+
+// Call-to-action band ----------------------------------------
+.cta-band {
+  position: relative;
+  isolation: isolate;
+  padding-block: clamp(4.5rem, 10vw, 7rem);
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+  color: #fff;
+  text-align: center;
+
+  &--image::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, rgb(52 62 44 / 0.72), rgb(52 62 44 / 0.82));
+  }
+
+  &__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &__inner {
+    max-width: 40rem;
+  }
+
+  &__title {
+    color: #fff;
+  }
+
+  &__text {
+    margin-bottom: 2rem;
+    opacity: 0.9;
+    font-size: 1.1em;
+  }
+}
+
+// Simple centered pages (thank you, 404) ---------------------
+.simple-page {
+  padding-block: clamp(5rem, 12vw, 9rem);
+  text-align: center;
+
+  &__inner {
+    max-width: 38rem;
+  }
+
+  &__icon svg {
+    margin: 0 auto 1.5rem;
+  }
+
+  p {
+    color: var(--color-muted);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+
+  &__note {
+    margin-top: 3rem;
+    font-size: 0.9rem;
+  }
+}
+
+// Animations -------------------------------------------------
+// 1) Hero entrance: content rises gently on page load.
+// 2) Scroll reveal: [data-reveal] elements fade up once as they enter view.
+// Both are disabled for visitors who prefer reduced motion.
+@include motion {
+  .hero-in {
+    animation: rise-in 0.9s $ease both;
+
+    &--1 {
+      animation-delay: 0.1s;
+    }
+
+    &--2 {
+      animation-delay: 0.22s;
+    }
+
+    &--3 {
+      animation-delay: 0.34s;
+    }
+  }
+
+  .js [data-reveal] {
+    opacity: 0;
+    transform: translateY(24px);
+    transition:
+      opacity 0.9s $ease,
+      transform 0.9s $ease;
+
+    &.is-visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    &[data-reveal-delay='1'] {
+      transition-delay: 0.1s;
+    }
+
+    &[data-reveal-delay='2'] {
+      transition-delay: 0.2s;
+    }
+
+    &[data-reveal-delay='3'] {
+      transition-delay: 0.3s;
+    }
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+// Slow "breathing" scale, used for decorative shapes.
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+
+  50% {
+    transform: scale(1.05) rotate(4deg);
+  }
+}

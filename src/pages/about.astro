@@ -1,0 +1,123 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { siteConfig } from '../site.config';
+import { breadcrumbSchema } from '../lib/seo';
+import portrait from '../assets/images/about-portrait.jpg';
+import practice from '../assets/images/about-practice.jpg';
+
+const { therapist } = siteConfig;
+const crumbs = [{ label: 'Home', href: '/' }];
+
+const values = [
+  { title: 'Warmth', text: 'A non-judgmental space where every part of you is welcome, including the parts you are unsure about.' },
+  { title: 'Evidence', text: 'Approaches backed by research, tailored to your goals rather than a one-size-fits-all script.' },
+  { title: 'Collaboration', text: 'You are the expert on your life. We decide on goals and pace together, and revisit them often.' },
+];
+
+const credentials = [
+  'Doctor of Psychology (PsyD), Clinical Psychology',
+  'Licensed Clinical Psychologist (example license #000000)',
+  'EMDR-trained · Gottman Method Level 2',
+  'Certified Mental Performance Consultant (CMPC)',
+  '12+ years of clinical experience',
+];
+---
+
+<BaseLayout
+  title="About"
+  description={`Meet ${therapist.name}, ${therapist.credentials}. A warm, evidence-based approach to therapy for individuals, couples, families and athletes.`}
+  bodyClass="page-about"
+  schema={[breadcrumbSchema([...crumbs, { label: 'About', href: '/about/' }])]}
+>
+  <PageHero
+    title="About"
+    eyebrow={`Meet ${therapist.name}`}
+    lead="Therapy works best when you feel safe, understood and genuinely heard. That's the space I work to create with every client."
+    crumbs={crumbs}
+  />
+
+  <section class="section about-intro">
+    <div class="container about-intro__grid">
+      <figure class="about-intro__portrait" data-reveal>
+        <Image
+          src={portrait}
+          alt={`${therapist.name} in a book-lined therapy office, listening during a session.`}
+          widths={[480, 760, 1000]}
+          sizes="(min-width: 960px) 44vw, 92vw"
+          loading="eager"
+        />
+        <figcaption>
+          <strong>{therapist.name}</strong>
+          <span>{therapist.credentials}</span>
+        </figcaption>
+      </figure>
+
+      <div class="about-intro__content prose" data-reveal data-reveal-delay="1">
+        <h2>Hello, I'm glad you're here.</h2>
+        <p>
+          For more than a decade I've worked alongside people navigating anxiety, relationship strain, cultural
+          pressure, performance stress, trauma and loss. Whatever brings you here, I believe you already carry much of
+          what you need to heal. Sometimes it just takes the right space to find it.
+        </p>
+        <p>
+          My own story as the daughter of immigrants and a former collegiate athlete shapes how I listen. I know what
+          it's like to hold high expectations, to move between worlds, and to keep going when something inside says
+          slow down.
+        </p>
+        <p>
+          In our work together you can expect warmth, honesty and a fair amount of gentle humor, along with practical
+          tools grounded in research. We'll go at a pace that feels right, and I'll check in often to make sure therapy
+          is working for you.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tint about-values">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">What guides my work</p>
+        <h2 class="section-title">Values you can feel in the room</h2>
+      </div>
+      <ul class="about-values__list">
+        {
+          values.map((value, index) => (
+            <li class="about-values__item" data-reveal data-reveal-delay={String(index + 1)}>
+              <h3>{value.title}</h3>
+              <p>{value.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section about-practice">
+    <div class="container about-practice__grid">
+      <div class="about-practice__content" data-reveal>
+        <p class="eyebrow">Training &amp; credentials</p>
+        <h2 class="section-title">Experience you can trust</h2>
+        <ul class="check-list">
+          {credentials.map((item) => <li>{item}</li>)}
+        </ul>
+        <p class="about-practice__note">
+          Sessions are available in person at our {siteConfig.contact.address.city} office and online through a secure,
+          HIPAA-compliant video platform.
+        </p>
+      </div>
+      <div class="about-practice__media" data-reveal data-reveal-delay="1">
+        <Image
+          src={practice}
+          alt="A calm, light-filled counseling room with a grey sofa, plants and bookshelves."
+          widths={[480, 800, 1100]}
+          sizes="(min-width: 960px) 45vw, 92vw"
+        />
+      </div>
+    </div>
+  </section>
+
+  <CtaBand title="Let's talk about what you need." />
+</BaseLayout>

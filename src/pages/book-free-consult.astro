@@ -1,0 +1,131 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import { siteConfig } from '../site.config';
+import { breadcrumbSchema } from '../lib/seo';
+import consultImage from '../assets/images/book-consult.jpg';
+
+const { consultForm, calendlyEmbed, contact } = siteConfig;
+const crumbs = [{ label: 'Home', href: '/' }];
+const hasCalendly = calendlyEmbed.trim().length > 0;
+// Let the Calendly script run again when this page is reached through client-side navigation.
+const calendlyHtml = calendlyEmbed.replace(/<script\b/g, '<script data-astro-rerun');
+---
+
+<BaseLayout
+  title="Book a Free Consult"
+  description={`Book a free 15-minute consultation with ${siteConfig.therapist.name}. Ask questions, share what's on your mind and see if we're a good fit.`}
+  bodyClass="page-book"
+  schema={[breadcrumbSchema([...crumbs, { label: 'Book Free Consult', href: '/book-free-consult/' }])]}
+>
+  <PageHero
+    title="Book a Free Consult"
+    eyebrow="Take the first step"
+    lead="A free, confidential 15-minute call to share what's going on, ask questions and see whether we're a good fit. No pressure, no commitment."
+    crumbs={crumbs}
+  />
+
+  <section class="section book">
+    <div class="container book__grid">
+      <div class="book__intro" data-reveal>
+        <Image
+          src={consultImage}
+          alt="A therapist warmly shaking hands with a smiling client at the start of a session."
+          widths={[480, 760, 1000]}
+          sizes="(min-width: 960px) 40vw, 92vw"
+          class="book__img"
+        />
+        <h2 class="book__subtitle">What happens next?</h2>
+        <ol class="book__steps">
+          <li>Send the form, or pick a time directly in the calendar below.</li>
+          <li>I'll reply within one business day to confirm a time for your call.</li>
+          <li>We talk for about 15 minutes, and you decide if you'd like to continue.</li>
+        </ol>
+        <p class="book__privacy">
+          Please don't include detailed health information in this form. We can talk about it privately during your
+          call.
+        </p>
+        {contact.phone && (
+          <p class="book__contact">
+            Prefer to call? <a href={`tel:${contact.phone.replace(/[^\d+]/g, '')}`}>{contact.phone}</a>
+          </p>
+        )}
+      </div>
+
+      <div class="book__form-wrap" data-reveal data-reveal-delay="1">
+        <!--
+          Netlify Forms: Netlify detects this form at deploy time thanks to `data-netlify="true"`.
+          Submissions appear in your Netlify dashboard under Forms. The hidden "form-name" field is required.
+          `data-astro-reload` makes the browser submit the form normally instead of through the client-side router.
+        -->
+        <form
+          class="consult-form"
+          name={consultForm.name}
+          method="POST"
+          action={consultForm.successPath}
+          data-netlify="true"
+          netlify-honeypot="bot-field"
+          data-astro-reload
+        >
+          <input type="hidden" name="form-name" value={consultForm.name} />
+          <p class="visually-hidden" aria-hidden="true">
+            <label>Don't fill this out: <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
+          </p>
+
+          <div class="field">
+            <label for="cf-name">Name <span class="req" aria-hidden="true">*</span></label>
+            <input id="cf-name" name="name" type="text" autocomplete="name" required />
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="cf-email">Email <span class="req" aria-hidden="true">*</span></label>
+              <input id="cf-email" name="email" type="email" autocomplete="email" required />
+            </div>
+            <div class="field">
+              <label for="cf-phone">Phone</label>
+              <input id="cf-phone" name="phone" type="tel" autocomplete="tel" />
+            </div>
+          </div>
+
+          <fieldset class="field field--choices">
+            <legend>Which services are you seeking?</legend>
+            {
+              consultForm.serviceOptions.map((option, index) => (
+                <label class="choice" for={`cf-service-${index}`}>
+                  <input id={`cf-service-${index}`} type="checkbox" name="services[]" value={option} />
+                  <span class="choice__box" aria-hidden="true" />
+                  <span>{option}</span>
+                </label>
+              ))
+            }
+          </fieldset>
+
+          <div class="field">
+            <label for="cf-message">Please share briefly what's bringing you to therapy</label>
+            <textarea id="cf-message" name="message" rows="5"></textarea>
+          </div>
+
+          <button type="submit" class="btn btn--primary consult-form__submit">Submit</button>
+          <p class="consult-form__note"><span aria-hidden="true">*</span> Required fields</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  {
+    hasCalendly && (
+      <section class="section section--tint book-calendar" aria-labelledby="calendar-title">
+        <div class="container">
+          <div class="section-head" data-reveal>
+            <p class="eyebrow">Prefer to choose a time?</p>
+            <h2 id="calendar-title" class="section-title">Schedule your call directly</h2>
+            <p class="section-lead">Pick any open slot that suits you. You'll get a confirmation email right away.</p>
+          </div>
+          <div class="book-calendar__embed" set:html={calendlyHtml} />
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>

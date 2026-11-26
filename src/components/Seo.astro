@@ -1,0 +1,86 @@
+---
+/**
+ * SEO tags: title, description, canonical URL, Open Graph, Twitter card
+ * and JSON-LD structured data. Used by BaseLayout on every page.
+ */
+import { siteConfig } from '../site.config';
+
+export interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: 'website' | 'article';
+  noindex?: boolean;
+  /** Extra JSON-LD objects for this page (e.g. Service, BreadcrumbList). */
+  schema?: Record<string, unknown>[];
+}
+
+const {
+  title,
+  description = siteConfig.description,
+  image = siteConfig.ogImage,
+  type = 'website',
+  noindex = false,
+  schema = [],
+} = Astro.props;
+
+const site = Astro.site ?? new URL(siteConfig.url);
+const fullTitle = title ? `${title} | ${siteConfig.name}` : `${siteConfig.name} | ${siteConfig.tagline}`;
+const canonical = new URL(Astro.url.pathname, site).href;
+const imageUrl = new URL(image, site).href;
+
+const { address } = siteConfig.contact;
+const sameAs = Object.values(siteConfig.social).filter(Boolean);
+
+const business = {
+  '@context': 'https://schema.org',
+  '@type': siteConfig.schemaType,
+  '@id': new URL('/#practice', site).href,
+  name: siteConfig.name,
+  description: siteConfig.description,
+  url: site.href,
+  image: imageUrl,
+  ...(siteConfig.contact.email && { email: siteConfig.contact.email }),
+  ...(siteConfig.contact.phone && { telephone: siteConfig.contact.phone }),
+  ...(address.street && {
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: address.street,
+      addressLocality: address.city,
+      addressRegion: address.region,
+      postalCode: address.postalCode,
+      addressCountry: address.country,
+    },
+  }),
+  ...(sameAs.length && { sameAs }),
+  employee: {
+    '@type': 'Person',
+    name: siteConfig.therapist.name,
+    jobTitle: siteConfig.therapist.credentials,
+  },
+};
+
+const jsonLd = [business, ...schema];
+---
+
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+{noindex && <meta name="robots" content="noindex, follow" />}
+
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content={siteConfig.name} />
+<meta property="og:locale" content={siteConfig.locale} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={imageUrl} />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={imageUrl} />
+
+<link rel="sitemap" href="/sitemap-index.xml" />
+
+{jsonLd.map((data) => <script type="application/ld+json" set:html={JSON.stringify(data)} />)}

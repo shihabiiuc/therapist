@@ -1,0 +1,38 @@
+---
+import { Image } from 'astro:assets';
+import { serviceUrl, type Service } from '../lib/services';
+
+export interface Props {
+  service: Service;
+  /** 'masonry' keeps each image's natural shape; 'compact' crops to a uniform ratio. */
+  variant?: 'masonry' | 'compact';
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { service, variant = 'masonry', headingLevel: Heading = 'h2' } = Astro.props;
+const { title, excerpt, image, imageAlt } = service.data;
+---
+
+<article class:list={['service-card', `service-card--${variant}`]} data-reveal>
+  <a href={serviceUrl(service)} class="service-card__link">
+    <div class="service-card__media">
+      <Image
+        src={image}
+        alt={imageAlt}
+        widths={[400, 640, 900]}
+        sizes="(min-width: 1100px) 360px, (min-width: 700px) 45vw, 92vw"
+        {...(variant === 'compact' && { width: 640, height: 440 })}
+      />
+    </div>
+    <div class="service-card__body">
+      <Heading class="service-card__title">{title}</Heading>
+      <p class="service-card__excerpt">{excerpt}</p>
+      <span class="service-card__more">
+        Learn more
+        <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+          <path d="M4 10h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </span>
+    </div>
+  </a>
+</article>

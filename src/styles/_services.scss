@@ -1,0 +1,37 @@
+// ------------------------------------------------------------
+// Services archive page (/services/)
+// ------------------------------------------------------------
+@use 'variables' as *;
+
+// Masonry grid.
+// Without JavaScript this is a regular grid. The page script adds
+// .is-masonry and sets each card's row span, so cards with taller
+// images take more room while the reading order stays left-to-right.
+.masonry {
+  display: grid;
+  gap: 1.75rem;
+
+  @include up($bp-sm) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @include up($bp-lg) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  &.is-masonry {
+    grid-auto-rows: 8px;
+    align-items: start;
+
+    .service-card__link {
+      height: auto;
+    }
+  }
+}
+
+.services-archive {
+  &__empty {
+    text-align: center;
+    color: var(--color-muted);
+  }
+}

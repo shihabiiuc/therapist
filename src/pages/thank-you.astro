@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../site.config';
+---
+
+<BaseLayout title="Thank You" description="Your consult request has been received." noindex bodyClass="page-simple">
+  <section class="simple-page">
+    <div class="container simple-page__inner">
+      <span class="simple-page__icon hero-in" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="56" height="56"><circle cx="24" cy="24" r="22" fill="var(--color-sand)" /><path d="M15 24.5l6 6 12-13" fill="none" stroke="var(--color-primary)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </span>
+      <h1 class="hero-in hero-in--1">Thank you for reaching out.</h1>
+      <p class="hero-in hero-in--2">
+        Your message is on its way. I'll get back to you within one business day to arrange your free consult. Taking
+        this step matters, and I look forward to speaking with you.
+      </p>
+      <div class="simple-page__actions hero-in hero-in--3">
+        <a href="/" class="btn btn--primary">Back to home</a>
+        <a href="/services/" class="btn btn--ghost">Explore services</a>
+      </div>
+      {siteConfig.crisisNote && <p class="simple-page__note">{siteConfig.crisisNote}</p>}
+    </div>
+  </section>
+</BaseLayout>

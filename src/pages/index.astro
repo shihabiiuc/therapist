@@ -1,16 +1,135 @@
 ---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ServiceCard from '../components/ServiceCard.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { siteConfig } from '../site.config';
+import { getServices } from '../lib/services';
+import heroImage from '../assets/images/home-hero.jpg';
+import approachImage from '../assets/images/home-approach.jpg';
+import ctaImage from '../assets/images/home-cta.jpg';
+
+const services = await getServices();
+
+const steps = [
+  {
+    title: 'Book a free consult',
+    text: 'A relaxed 15-minute call to share what is on your mind and ask any questions about how therapy works.',
+  },
+  {
+    title: 'Meet for a first session',
+    text: 'We talk about your history and hopes, and shape a plan together. You set the pace from day one.',
+  },
+  {
+    title: 'Grow at your own pace',
+    text: 'Regular sessions, in person or online, with practical tools and a steady space to make lasting change.',
+  },
+];
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout bodyClass="page-home">
+  <!-- Hero -->
+  <section class="home-hero">
+    <div class="container home-hero__grid">
+      <div class="home-hero__content">
+        <p class="eyebrow hero-in">Therapy &amp; counseling · In person and online</p>
+        <h1 class="home-hero__title hero-in hero-in--1">
+          A calm space to <em>breathe</em>, heal and grow.
+        </h1>
+        <p class="home-hero__lead hero-in hero-in--2">
+          Compassionate, evidence-based support for individuals, couples, families and athletes, so you can feel more
+          like yourself again.
+        </p>
+        <div class="home-hero__actions hero-in hero-in--3">
+          <a href={siteConfig.cta.href} class="btn btn--primary">{siteConfig.cta.label}</a>
+          <a href="/services/" class="btn btn--ghost">Explore services</a>
+        </div>
+      </div>
+
+      <div class="home-hero__media hero-in hero-in--2">
+        <span class="home-hero__blob" aria-hidden="true"></span>
+        <Image
+          src={heroImage}
+          alt={`${siteConfig.therapist.name} listening to a client in a warm, sunlit therapy room.`}
+          widths={[480, 760, 1100]}
+          sizes="(min-width: 960px) 46vw, 92vw"
+          loading="eager"
+          fetchpriority="high"
+          class="home-hero__img"
+        />
+        <p class="home-hero__badge">
+          <span class="home-hero__pulse" aria-hidden="true"></span>
+          Now accepting new clients
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Approach -->
+  <section class="section home-approach">
+    <div class="container home-approach__grid">
+      <div class="home-approach__media" data-reveal>
+        <Image
+          src={approachImage}
+          alt="A therapist taking notes while talking with a client in a bright, plant-filled office."
+          widths={[480, 800, 1100]}
+          sizes="(min-width: 960px) 45vw, 92vw"
+        />
+      </div>
+      <div class="home-approach__content" data-reveal data-reveal-delay="1">
+        <p class="eyebrow">My approach</p>
+        <h2 class="section-title">You don't have to carry it all on your own.</h2>
+        <p>
+          Therapy is a partnership. I bring warmth, curiosity and proven methods. You bring your story, at whatever pace
+          feels right. Together we make space for what's hard and build skills that last long after our sessions end.
+        </p>
+        <ul class="check-list">
+          <li>Evidence-based: CBT, ACT, EMDR and attachment-focused care</li>
+          <li>Culturally responsive and LGBTQIA+ affirming</li>
+          <li>Flexible evening and telehealth appointments</li>
+        </ul>
+        <a href="/about/" class="link-arrow">More about me</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services preview -->
+  <section class="section section--tint home-services">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">How I can help</p>
+        <h2 class="section-title">Support for every season of life</h2>
+        <p class="section-lead">Every person and relationship is different. Find the kind of support that fits you.</p>
+      </div>
+      <div class="home-services__grid">
+        {services.slice(0, 6).map((service) => <ServiceCard service={service} variant="compact" headingLevel="h3" />)}
+      </div>
+      <p class="home-services__all" data-reveal>
+        <a href="/services/" class="btn btn--ghost">View all services</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="section home-steps">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">Getting started</p>
+        <h2 class="section-title">Three gentle steps</h2>
+      </div>
+      <ol class="home-steps__list">
+        {
+          steps.map((step, index) => (
+            <li class="home-steps__item" data-reveal data-reveal-delay={String(index + 1)}>
+              <span class="home-steps__num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+              <h3>{step.title}</h3>
+              <p>{step.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <CtaBand image={ctaImage} />
+</BaseLayout>

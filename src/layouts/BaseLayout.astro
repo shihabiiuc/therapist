@@ -1,0 +1,54 @@
+---
+import { Font } from 'astro:assets';
+import { ClientRouter, fade } from 'astro:transitions';
+import Seo, { type Props as SeoProps } from '../components/Seo.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { siteConfig } from '../site.config';
+import '../styles/main.scss';
+
+export type Props = SeoProps & {
+  /** Adds a class to <body>, handy for page-specific styling. */
+  bodyClass?: string;
+};
+
+const { bodyClass, ...seo } = Astro.props;
+---
+
+<!doctype html>
+<html lang={siteConfig.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content="#faf6f1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <Font cssVariable="--font-serif" preload />
+    <Font cssVariable="--font-sans" preload />
+    <Seo {...seo} />
+    <!--
+      Mark JS as available so reveal animations only hide content when they can show it again.
+      Re-applied after each client-side navigation, because the router replaces <html> attributes.
+    -->
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      document.addEventListener('astro:after-swap', () => document.documentElement.classList.add('js'));
+    </script>
+    <!-- Client-side navigation: the header and footer stay in place while only the page content changes. -->
+    <ClientRouter />
+    <slot name="head" />
+  </head>
+  <body class={bodyClass}>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header />
+    <main id="main" transition:name="main" transition:animate={fade({ duration: '0.35s' })}>
+      <slot />
+    </main>
+    <Footer />
+
+    <script>
+      import '../scripts/reveal';
+    </script>
+  </body>
+</html>

@@ -1,0 +1,117 @@
+---
+/**
+ * Single service page (like WordPress's single.php).
+ * One page is generated for every file in src/content/services/,
+ * at /services/<file-name>/.
+ */
+import type { GetStaticPaths } from 'astro';
+import { Image, getImage } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { siteConfig } from '../../site.config';
+import { getServices, serviceUrl, type Service } from '../../lib/services';
+import { breadcrumbSchema } from '../../lib/seo';
+
+export const getStaticPaths = (async () => {
+  const services = await getServices();
+  return services.map((service) => ({ params: { slug: service.id }, props: { service } }));
+}) satisfies GetStaticPaths;
+
+const { service } = Astro.props as { service: Service };
+const { title, excerpt, image, imageAlt, seoTitle, seoDescription, helpsWith, format } = service.data;
+const { Content } = await render(service);
+
+const others = (await getServices()).filter((s) => s.id !== service.id);
+const url = serviceUrl(service);
+const crumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Services', href: '/services/' },
+];
+
+// A 1200x630 crop of the service image for social sharing previews.
+const ogImage = await getImage({ src: image, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
+
+const serviceSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: title,
+  description: seoDescription ?? excerpt,
+  url: new URL(url, siteConfig.url).href,
+  serviceType: title,
+  provider: { '@id': new URL('/#practice', siteConfig.url).href },
+  ...(siteConfig.contact.address.city && {
+    areaServed: { '@type': 'City', name: siteConfig.contact.address.city },
+  }),
+};
+---
+
+<BaseLayout
+  title={seoTitle ?? title}
+  description={seoDescription ?? excerpt}
+  image={ogImage.src}
+  type="article"
+  bodyClass="page-service"
+  schema={[breadcrumbSchema([...crumbs, { label: title, href: url }]), serviceSchema]}
+>
+  <PageHero title={title} eyebrow="Service" lead={excerpt} crumbs={crumbs} />
+
+  <section class="section service-single">
+    <div class="container service-single__grid">
+      <article class="service-single__main">
+        <figure class="service-single__media" data-reveal>
+          <Image
+            src={image}
+            alt={imageAlt}
+            widths={[600, 900, 1300]}
+            sizes="(min-width: 1000px) 760px, 92vw"
+            loading="eager"
+          />
+        </figure>
+        <div class="prose" data-reveal>
+          <Content />
+        </div>
+      </article>
+
+      <aside class="service-single__aside" aria-label="Service details">
+        <div class="aside-card aside-card--accent" data-reveal>
+          <h2 class="aside-card__title">Start with a free consult</h2>
+          <p>A no-pressure 15-minute call to see whether this is the right fit for you.</p>
+          {format && <p class="aside-card__meta">{format}</p>}
+          <a href={siteConfig.cta.href} class="btn btn--light">{siteConfig.cta.label}</a>
+        </div>
+
+        {
+          helpsWith && helpsWith.length > 0 && (
+            <div class="aside-card" data-reveal>
+              <h2 class="aside-card__title">This can help with</h2>
+              <ul class="check-list">
+                {helpsWith.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+
+        {
+          others.length > 0 && (
+            <nav class="aside-card" aria-label="Other services" data-reveal>
+              <h2 class="aside-card__title">Other services</h2>
+              <ul class="aside-card__links">
+                {others.map((other) => (
+                  <li>
+                    <a href={serviceUrl(other)}>{other.data.title}</a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )
+        }
+      </aside>
+    </div>
+  </section>
+
+  <CtaBand title="Wondering if this is right for you?" />
+</BaseLayout>

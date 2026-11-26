@@ -1,0 +1,27 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { siteConfig } from '../site.config';
+
+export interface Props {
+  title?: string;
+  text?: string;
+  /** Optional background image. Without one the band uses a soft sage gradient. */
+  image?: ImageMetadata;
+}
+
+const {
+  title = 'Ready when you are.',
+  text = 'Reaching out is often the hardest step. A free, no-pressure 15-minute consult is a simple way to see if we are a good fit.',
+  image,
+} = Astro.props;
+---
+
+<section class:list={['cta-band', { 'cta-band--image': image }]}>
+  {image && <Image src={image} alt="" class="cta-band__bg" widths={[800, 1400, 2000]} sizes="100vw" loading="lazy" />}
+  <div class="container cta-band__inner" data-reveal>
+    <h2 class="cta-band__title">{title}</h2>
+    <p class="cta-band__text">{text}</p>
+    <a href={siteConfig.cta.href} class="btn btn--light">{siteConfig.cta.label}</a>
+  </div>
+</section>

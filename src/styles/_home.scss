@@ -1,0 +1,204 @@
+// ------------------------------------------------------------
+// Home page
+// ------------------------------------------------------------
+@use 'variables' as *;
+
+// Hero -------------------------------------------------------
+.home-hero {
+  position: relative;
+  padding-block: clamp(2.5rem, 6vw, 5rem) clamp(4rem, 8vw, 6.5rem);
+  overflow: hidden;
+  background:
+    radial-gradient(48rem 30rem at 100% 0%, rgb(180 112 79 / 0.1), transparent 70%),
+    radial-gradient(40rem 26rem at 0% 90%, rgb(85 101 76 / 0.09), transparent 70%);
+
+  &__grid {
+    display: grid;
+    gap: clamp(2.5rem, 6vw, 4.5rem);
+    align-items: center;
+
+    @include up($bp-md) {
+      grid-template-columns: 1.05fr 1fr;
+    }
+  }
+
+  &__title {
+    em {
+      color: var(--color-primary);
+      font-style: italic;
+    }
+  }
+
+  &__lead {
+    max-width: 34rem;
+    color: var(--color-muted);
+    font-size: 1.15em;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+
+  &__media {
+    position: relative;
+    max-width: 36rem;
+    margin-inline: auto;
+    width: 100%;
+  }
+
+  &__img {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: 62% center;
+    border-radius: 999px 999px var(--radius-lg) var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+  }
+
+  // Soft organic shape that slowly "breathes" behind the photo.
+  &__blob {
+    position: absolute;
+    inset: 8% -8% -6% 12%;
+    border-radius: 58% 42% 46% 54% / 48% 56% 44% 52%;
+    background: linear-gradient(140deg, var(--color-primary-soft), var(--color-sand));
+
+    @include motion {
+      animation: breathe 9s ease-in-out infinite;
+    }
+  }
+
+  &__badge {
+    position: absolute;
+    left: -0.5rem;
+    bottom: 2rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0.7rem 1.1rem;
+    background: var(--color-white);
+    border-radius: 999px;
+    box-shadow: var(--shadow);
+    font-size: 0.9rem;
+    font-weight: 600;
+
+    @include up($bp-sm) {
+      left: -1.5rem;
+    }
+  }
+
+  &__pulse {
+    position: relative;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--color-primary);
+
+    @include motion {
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: inherit;
+        animation: pulse 2.4s ease-out infinite;
+      }
+    }
+  }
+}
+
+@keyframes pulse {
+  to {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+
+// Approach ---------------------------------------------------
+.home-approach {
+  &__grid {
+    display: grid;
+    gap: clamp(2.5rem, 6vw, 5rem);
+    align-items: center;
+
+    @include up($bp-md) {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  &__media img {
+    width: 100%;
+    aspect-ratio: 5 / 4;
+    object-fit: cover;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+  }
+
+  &__content p {
+    color: var(--color-muted);
+  }
+}
+
+// Services preview -------------------------------------------
+.home-services {
+  &__grid {
+    display: grid;
+    gap: 1.5rem;
+
+    @include up($bp-sm) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @include up($bp-lg) {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  &__all {
+    margin: 3rem 0 0;
+    text-align: center;
+  }
+}
+
+// Steps ------------------------------------------------------
+.home-steps {
+  &__list {
+    display: grid;
+    gap: 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: none;
+
+    @include up($bp-md) {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  &__item {
+    position: relative;
+    padding: 2rem 1.75rem;
+    background: var(--color-white);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+
+    p {
+      margin: 0;
+      color: var(--color-muted);
+    }
+  }
+
+  &__num {
+    display: block;
+    margin-bottom: 1.25rem;
+    color: var(--color-accent);
+    font-family: var(--font-heading);
+    font-size: 2.5rem;
+    font-style: italic;
+    line-height: 1;
+  }
+}

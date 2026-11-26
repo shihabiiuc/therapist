@@ -1,0 +1,122 @@
+---
+import Logo from './Logo.astro';
+import { siteConfig } from '../site.config';
+import { getServices, serviceUrl } from '../lib/services';
+
+const services = await getServices();
+const path = Astro.url.pathname;
+const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+
+<header class="site-header" data-header transition:persist="site-header" transition:animate="none">
+  <div class="container site-header__inner">
+    <a href="/" class="site-header__brand" aria-label={`${siteConfig.name}, home`}>
+      <Logo />
+      <span>{siteConfig.name}</span>
+    </a>
+
+    <button
+      class="site-header__toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="site-nav"
+      data-nav-toggle
+    >
+      <span class="visually-hidden">Menu</span>
+      <span class="site-header__toggle-bar" aria-hidden="true"></span>
+    </button>
+
+    <nav id="site-nav" class="site-nav" aria-label="Main">
+      <ul class="site-nav__list">
+        {
+          siteConfig.nav.map((item) => {
+            const hasSub = item.href === '/services/' && services.length > 0;
+            return (
+              <li class:list={['site-nav__item', { 'has-sub': hasSub }]}>
+                <a
+                  href={item.href}
+                  class="site-nav__link"
+                  aria-current={isActive(item.href) ? 'page' : undefined}
+                >
+                  {item.label}
+                  {hasSub && (
+                    <svg class="site-nav__caret" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true">
+                      <path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                    </svg>
+                  )}
+                </a>
+                {hasSub && (
+                  <ul class="site-nav__sub">
+                    {services.map((service) => (
+                      <li>
+                        <a
+                          href={serviceUrl(service)}
+                          aria-current={path === serviceUrl(service) ? 'page' : undefined}
+                        >
+                          {service.data.title}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            );
+          })
+        }
+      </ul>
+      <a href={siteConfig.cta.href} class="btn btn--primary site-nav__cta">{siteConfig.cta.label}</a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  /**
+   * The header is persisted across page navigations (ClientRouter + transition:persist),
+   * so this script runs once and keeps working on every page.
+   */
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
+
+  const setMenu = (open: boolean) => {
+    toggle?.setAttribute('aria-expanded', String(open));
+    header?.classList.toggle('is-open', open);
+    document.body.classList.toggle('nav-open', open);
+  };
+
+  toggle?.addEventListener('click', () => setMenu(toggle.getAttribute('aria-expanded') !== 'true'));
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && header?.classList.contains('is-open')) {
+      setMenu(false);
+      toggle?.focus();
+    }
+  });
+
+  // Soft shadow once the page scrolls.
+  const onScroll = () => header?.classList.toggle('is-scrolled', window.scrollY > 8);
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  // Highlight the current page in the menu. The header isn't re-rendered on navigation,
+  // so the active link is updated here after every page change.
+  const updateActive = () => {
+    const path = location.pathname;
+    header?.querySelectorAll<HTMLAnchorElement>('.site-nav a[href]').forEach((link) => {
+      const href = link.getAttribute('href') ?? '';
+      const isTopLevel = link.classList.contains('site-nav__link');
+      const active = isTopLevel && href !== '/' ? path.startsWith(href) : path === href;
+      if (active && !link.classList.contains('btn')) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+  };
+
+  // Close the mobile menu and any open dropdown before moving to the next page.
+  document.addEventListener('astro:before-swap', () => {
+    setMenu(false);
+    if (header?.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
+  });
+
+  document.addEventListener('astro:page-load', () => {
+    updateActive();
+    onScroll();
+  });
+</script>

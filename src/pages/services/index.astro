@@ -1,0 +1,113 @@
+---
+/**
+ * Services archive (like WordPress's archive.php).
+ * Lists every service in src/content/services/ in a masonry layout.
+ * No pagination: 3 services show 3 cards, 7 services show 7 cards.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import ServiceCard from '../../components/ServiceCard.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { siteConfig } from '../../site.config';
+import { getServices, serviceUrl } from '../../lib/services';
+import { breadcrumbSchema } from '../../lib/seo';
+
+const services = await getServices();
+const crumbs = [{ label: 'Home', href: '/' }];
+
+const listSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: `${siteConfig.name} services`,
+  itemListElement: services.map((service, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: service.data.title,
+    url: new URL(serviceUrl(service), siteConfig.url).href,
+  })),
+};
+---
+
+<BaseLayout
+  title="Services"
+  description={`Therapy and coaching services at ${siteConfig.name}: ${services.map((s) => s.data.title).join(', ')}.`}
+  bodyClass="page-services"
+  schema={[breadcrumbSchema([...crumbs, { label: 'Services', href: '/services/' }]), listSchema]}
+>
+  <PageHero
+    title="Services"
+    eyebrow="How I can help"
+    lead="Whatever you're facing, you deserve care that fits. Explore the ways we can work together, then book a free consult to talk it through."
+    crumbs={crumbs}
+  />
+
+  <section class="section services-archive">
+    <div class="container">
+      {
+        services.length > 0 ? (
+          <div class="masonry">
+            {services.map((service) => (
+              <ServiceCard service={service} />
+            ))}
+          </div>
+        ) : (
+          <p class="services-archive__empty">New services are coming soon.</p>
+        )
+      }
+    </div>
+  </section>
+
+  <CtaBand title="Not sure which service is right?" text="That's completely normal. Book a free consult and we'll figure it out together." />
+</BaseLayout>
+
+<script>
+  /**
+   * Masonry layout that keeps left-to-right reading order.
+   * The grid uses tiny rows; each card spans as many rows as its height needs.
+   * Without JavaScript the cards still show as a tidy regular grid.
+   */
+  let observer: ResizeObserver | undefined;
+
+  function initMasonry() {
+    observer?.disconnect();
+    const grid = document.querySelector<HTMLElement>('.masonry');
+    if (!grid) return;
+
+    const layout = () => {
+      const styles = getComputedStyle(grid);
+      const rowHeight = parseFloat(styles.gridAutoRows);
+      const gap = parseFloat(styles.rowGap);
+      const columns = styles.gridTemplateColumns.split(' ').length;
+      if (!rowHeight) return;
+
+      // Place each card in the currently shortest column, like a classic masonry layout.
+      const columnRows = new Array(columns).fill(1);
+      for (const card of grid.children as HTMLCollectionOf<HTMLElement>) {
+        const inner = card.firstElementChild as HTMLElement;
+        const span = Math.ceil((inner.getBoundingClientRect().height + gap) / (rowHeight + gap));
+        const column = columnRows.indexOf(Math.min(...columnRows));
+        card.style.gridColumn = `${column + 1}`;
+        card.style.gridRow = `${columnRows[column]} / span ${span}`;
+        columnRows[column] += span;
+      }
+    };
+
+    grid.classList.add('is-masonry');
+    layout();
+
+    // Re-run when the grid width changes (not its height, which this script itself changes).
+    let lastWidth = grid.clientWidth;
+    observer = new ResizeObserver(() => {
+      if (grid.clientWidth !== lastWidth) {
+        lastWidth = grid.clientWidth;
+        layout();
+      }
+    });
+    observer.observe(grid);
+    grid.querySelectorAll('img').forEach((img) => img.addEventListener('load', layout));
+    document.fonts?.ready.then(layout);
+  }
+
+  // Runs on first load and every time this page is reached through client-side navigation.
+  document.addEventListener('astro:page-load', initMasonry);
+</script>

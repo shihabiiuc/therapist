@@ -1,0 +1,73 @@
+---
+import Logo from './Logo.astro';
+import { siteConfig } from '../site.config';
+import { getServices, serviceUrl } from '../lib/services';
+
+const services = await getServices();
+const { contact, social } = siteConfig;
+const { address } = contact;
+const year = new Date().getFullYear();
+
+const socialLinks = [
+  { label: 'Instagram', href: social.instagram },
+  { label: 'LinkedIn', href: social.linkedin },
+  { label: 'Psychology Today', href: social.psychologyToday },
+].filter((link) => link.href);
+---
+
+<footer class="site-footer" transition:persist="site-footer" transition:animate="none">
+  <div class="container site-footer__grid">
+    <div class="site-footer__about">
+      <a href="/" class="site-footer__brand">
+        <Logo size={30} />
+        <span>{siteConfig.name}</span>
+      </a>
+      <p>{siteConfig.tagline}</p>
+      <a href={siteConfig.cta.href} class="btn btn--light">{siteConfig.cta.label}</a>
+    </div>
+
+    <nav class="site-footer__col" aria-label="Services">
+      <h2 class="site-footer__heading">Services</h2>
+      <ul>
+        {services.map((service) => <li><a href={serviceUrl(service)}>{service.data.title}</a></li>)}
+      </ul>
+    </nav>
+
+    <nav class="site-footer__col" aria-label="Footer">
+      <h2 class="site-footer__heading">Explore</h2>
+      <ul>
+        {siteConfig.nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+        <li><a href={siteConfig.cta.href}>{siteConfig.cta.label}</a></li>
+      </ul>
+    </nav>
+
+    <div class="site-footer__col">
+      <h2 class="site-footer__heading">Contact</h2>
+      <address>
+        {address.street && (
+          <p>
+            {address.street}<br />
+            {address.city}, {address.region} {address.postalCode}
+          </p>
+        )}
+        {contact.phone && <p><a href={`tel:${contact.phone.replace(/[^\d+]/g, '')}`}>{contact.phone}</a></p>}
+        {contact.email && <p><a href={`mailto:${contact.email}`}>{contact.email}</a></p>}
+        {contact.hours && <p class="site-footer__muted">{contact.hours}</p>}
+      </address>
+      {
+        socialLinks.length > 0 && (
+          <ul class="site-footer__social">
+            {socialLinks.map((link) => (
+              <li><a href={link.href} rel="noopener" target="_blank">{link.label}</a></li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+  </div>
+
+  <div class="container site-footer__bottom">
+    {siteConfig.crisisNote && <p class="site-footer__crisis">{siteConfig.crisisNote}</p>}
+    <p class="site-footer__muted">© {year} {siteConfig.name}. All rights reserved.</p>
+  </div>
+</footer>
