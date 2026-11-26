@@ -1,0 +1,57 @@
+---
+import type { Page } from 'astro';
+
+export interface Props {
+  page: Page<unknown>;
+  /** Base path of the paginated route, e.g. "/blog/". */
+  base: string;
+}
+
+const { page, base } = Astro.props;
+const pageUrl = (n: number) => (n === 1 ? base : `${base}${n}/`);
+const numbers = Array.from({ length: page.lastPage }, (_, i) => i + 1);
+---
+
+{
+  page.lastPage > 1 && (
+    <nav class="pagination" aria-label="Pagination">
+      {page.url.prev ? (
+        <a href={page.url.prev} class="pagination__step" rel="prev">
+          <span aria-hidden="true">←</span> Newer
+        </a>
+      ) : (
+        <span class="pagination__step is-disabled" aria-hidden="true">
+          <span>←</span> Newer
+        </span>
+      )}
+
+      <ol class="pagination__pages">
+        {numbers.map((n) => (
+          <li>
+            {n === page.currentPage ? (
+              <span class="pagination__num is-current" aria-current="page">
+                <span class="visually-hidden">Page </span>
+                {n}
+              </span>
+            ) : (
+              <a href={pageUrl(n)} class="pagination__num">
+                <span class="visually-hidden">Page </span>
+                {n}
+              </a>
+            )}
+          </li>
+        ))}
+      </ol>
+
+      {page.url.next ? (
+        <a href={page.url.next} class="pagination__step" rel="next">
+          Older <span aria-hidden="true">→</span>
+        </a>
+      ) : (
+        <span class="pagination__step is-disabled" aria-hidden="true">
+          Older <span>→</span>
+        </span>
+      )}
+    </nav>
+  )
+}

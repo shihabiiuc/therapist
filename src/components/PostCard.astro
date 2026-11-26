@@ -1,0 +1,37 @@
+---
+import { Image } from 'astro:assets';
+import { excerpt, formatDate, postUrl, type Post } from '../lib/blog';
+
+export interface Props {
+  post: Post;
+  /** Load the image right away (for cards near the top of the page). */
+  eager?: boolean;
+  /** 'masonry' keeps each image's natural shape; 'compact' crops images to the same ratio. */
+  variant?: 'masonry' | 'compact';
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { post, eager = false, variant = 'masonry', headingLevel: Heading = 'h2' } = Astro.props;
+const { title, image, imageAlt, pubDate } = post.data;
+const url = postUrl(post);
+---
+
+<article class:list={['post-card', `post-card--${variant}`]} data-reveal>
+  <div class="post-card__inner">
+    <a href={url} class="post-card__media" tabindex="-1" aria-hidden="true">
+      <Image
+        src={image}
+        alt={imageAlt}
+        widths={[360, 560, 800]}
+        sizes="(min-width: 1280px) 300px, (min-width: 1024px) 31vw, (min-width: 600px) 46vw, 92vw"
+        loading={eager ? 'eager' : 'lazy'}
+      />
+    </a>
+    <div class="post-card__body">
+      <time class="post-card__date" datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+      <Heading class="post-card__title"><a href={url}>{title}</a></Heading>
+      <p class="post-card__excerpt">{excerpt(post)}</p>
+      <a href={url} class="post-card__more">Read article<span class="visually-hidden">: {title}</span></a>
+    </div>
+  </div>
+</article>

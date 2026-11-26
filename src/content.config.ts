@@ -36,4 +36,31 @@ const services = defineCollection({
     }),
 });
 
-export const collections = { services };
+/**
+ * Blog collection.
+ * Every Markdown file in src/content/blog/ becomes a post at /blog/<file-name>/
+ * and appears in the paginated blog archive (/blog/, /blog/2/, ...).
+ */
+const blog = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/blog' }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      /** Meta description for search engines and social sharing. */
+      description: z.string(),
+      /** Publish date, e.g. 2026-11-12. Newest posts are listed first. */
+      pubDate: z.coerce.date(),
+      /** Optional "last updated" date. */
+      updatedDate: z.coerce.date().optional(),
+      /** Featured image, shown on the archive card and at the top of the post. */
+      image: image(),
+      imageAlt: z.string(),
+      /** Optional author name. Defaults to the therapist name in site.config.ts. */
+      author: z.string().optional(),
+      tags: z.array(z.string()).default([]),
+      /** Set to true to hide a post without deleting it. */
+      draft: z.boolean().default(false),
+    }),
+});
+
+export const collections = { services, blog };

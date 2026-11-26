@@ -7,7 +7,10 @@ archive that grows with you, a Netlify-ready consult form, a Calendly embed and 
 
 ## Features
 
-- **Pages:** Home, About, Services (archive), a detail page per service, Book Free Consult, Thank You and 404.
+- **Pages:** Home, About, Services (archive), a detail page per service, Blog (paginated archive + posts), Book Free
+  Consult, Thank You and 404.
+- **Blog:** Markdown posts with featured images, a paginated masonry archive (1 to 4 columns depending on screen size),
+  reading time, previous/next links, `BlogPosting` structured data and an RSS feed at `/rss.xml`.
 - **Services that manage themselves:** each service is one Markdown file. The Services page, the header dropdown, the
   footer and the detail pages all update automatically. No pagination, so 3 services show 3 cards and 7 show 7.
 - **Masonry layout** on the Services page that keeps left-to-right reading order, and falls back to a tidy grid without
@@ -82,18 +85,42 @@ Your service description in Markdown.
 
 To add a service, create a new file. To remove one, delete the file (or set `draft: true`).
 
-### 3. Pages
+### 3. Blog: `src/content/blog/`
+
+Each `.md` file is one post, published at `/blog/<file-name>/`. Posts are listed newest first, 9 per page
+(change `blog.postsPerPage` in `src/site.config.ts`). The archive card excerpt is the first 40 words of the post
+(`blog.excerptWords`).
+
+```md
+---
+title: Coping With Anxiety
+description: Meta description for search engines and social sharing.
+pubDate: 2026-09-16
+updatedDate: 2026-10-01 # optional
+image: ../../assets/images/blog/umbrella-in-rain.jpg
+imageAlt: Describe the featured image.
+author: Dr. Maya Ellison # optional, defaults to the therapist name
+tags: [Anxiety, Self-Care] # optional
+draft: false # optional
+---
+
+Your article in Markdown. Add images anywhere:
+
+![Alt text](../../assets/images/blog/night-street.jpg)
+```
+
+### 4. Pages
 
 Page copy lives in `src/pages/` (`index.astro`, `about.astro`, `book-free-consult.astro`). Replace the demo text and
 credentials with your own.
 
-### 4. Images
+### 5. Images
 
 Theme images are in `src/assets/images/`. Replace them with your own, keeping the same file names, or update the
 imports. Astro optimizes them automatically at build time. Replace `public/og-image.jpg` (1200 × 630) with your own
 social sharing image, and `public/favicon.svg` / `favicon.ico` with your logo.
 
-### 5. Colors and fonts
+### 6. Colors and fonts
 
 - Colors: `src/styles/_variables.scss` (CSS custom properties at the top).
 - Fonts: `astro.config.mjs` (`fonts`). The theme uses Fraunces and DM Sans, self-hosted via the Astro Fonts API.
@@ -111,7 +138,9 @@ src/styles/
 ├── _about.scss
 ├── _services.scss   # services archive
 ├── _service.scss    # single service page
-└── _book.scss       # Book Free Consult page
+├── _book.scss       # Book Free Consult page
+├── _blog.scss       # blog archive + pagination
+└── _post.scss       # single blog post
 ```
 
 ## Consult form (Netlify Forms)

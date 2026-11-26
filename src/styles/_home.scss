@@ -202,3 +202,52 @@
     line-height: 1;
   }
 }
+
+// Latest articles --------------------------------------------
+.home-blog {
+  &__grid {
+    display: grid;
+    gap: 1.75rem;
+
+    @include up($bp-sm) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @include up($bp-lg) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    // On two-column screens, the third card spans the full row (image beside text)
+    // instead of leaving an empty gap.
+    @include up($bp-sm) {
+      @include down($bp-lg) {
+        .post-card:nth-child(3):last-child {
+          grid-column: 1 / -1;
+
+          .post-card__inner {
+            flex-direction: row;
+            align-items: stretch;
+          }
+
+          .post-card__media {
+            flex: 0 0 48%;
+
+            img {
+              height: 100%;
+              aspect-ratio: auto;
+            }
+          }
+
+          .post-card__body {
+            padding-block: 0.5rem;
+          }
+        }
+      }
+    }
+  }
+
+  &__all {
+    margin: 3rem 0 0;
+    text-align: center;
+  }
+}

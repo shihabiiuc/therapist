@@ -12,7 +12,7 @@
 
 export const siteConfig = {
   /** Your live site URL, without a trailing slash. Used for canonical URLs, Open Graph and the sitemap. */
-  url: 'https://therapist-theme.netlify.app',
+  url: 'https://therapist-astro.netlify.app',
 
   /** Practice / brand name. Shown in the header, footer and page titles. */
   name: 'Therapist',
@@ -68,10 +68,21 @@ export const siteConfig = {
     { label: 'Home', href: '/' },
     { label: 'About', href: '/about/' },
     { label: 'Services', href: '/services/' },
+    { label: 'Blog', href: '/blog/' },
   ],
 
   /** The highlighted call-to-action button in the header. */
   cta: { label: 'Book Free Consult', href: '/book-free-consult/' },
+
+  /** Blog settings. Posts live in `src/content/blog/`. */
+  blog: {
+    title: 'Blog',
+    description: 'Gentle, practical articles on relationships, parenting, anxiety, grief and personal growth.',
+    /** Number of posts on each archive page (/blog/, /blog/2/, ...). */
+    postsPerPage: 9,
+    /** Number of words used for the excerpt on archive cards. */
+    excerptWords: 40,
+  },
 
   /**
    * Consult form (Netlify Forms).

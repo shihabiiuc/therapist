@@ -3,13 +3,16 @@ import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ServiceCard from '../components/ServiceCard.astro';
 import CtaBand from '../components/CtaBand.astro';
+import PostCard from '../components/PostCard.astro';
 import { siteConfig } from '../site.config';
 import { getServices } from '../lib/services';
+import { getPosts } from '../lib/blog';
 import heroImage from '../assets/images/home-hero.jpg';
 import approachImage from '../assets/images/home-approach.jpg';
 import ctaImage from '../assets/images/home-cta.jpg';
 
 const services = await getServices();
+const latestPosts = (await getPosts()).slice(0, 3);
 
 const steps = [
   {
@@ -130,6 +133,29 @@ const steps = [
       </ol>
     </div>
   </section>
+
+  <!-- Latest articles (hidden automatically when there are no posts) -->
+  {
+    latestPosts.length > 0 && (
+      <section class="section section--tint home-blog">
+        <div class="container">
+          <div class="section-head" data-reveal>
+            <p class="eyebrow">From the blog</p>
+            <h2 class="section-title">Latest articles</h2>
+            <p class="section-lead">Gentle, practical reading on relationships, parenting, anxiety and growth.</p>
+          </div>
+          <div class="home-blog__grid">
+            {latestPosts.map((post) => (
+              <PostCard post={post} variant="compact" headingLevel="h3" />
+            ))}
+          </div>
+          <p class="home-blog__all" data-reveal>
+            <a href="/blog/" class="btn btn--ghost">View all articles</a>
+          </p>
+        </div>
+      </section>
+    )
+  }
 
   <CtaBand image={ctaImage} />
 </BaseLayout>

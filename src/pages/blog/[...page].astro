@@ -1,0 +1,80 @@
+---
+/**
+ * Blog archive (like WordPress's index.php / archive.php).
+ * Paginated: /blog/, /blog/2/, /blog/3/ ...
+ * Posts per page is set in src/site.config.ts (blog.postsPerPage).
+ */
+import type { GetStaticPaths, Page } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import PostCard from '../../components/PostCard.astro';
+import Pagination from '../../components/Pagination.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { siteConfig } from '../../site.config';
+import { getPosts, postUrl, type Post } from '../../lib/blog';
+import { breadcrumbSchema } from '../../lib/seo';
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const posts = await getPosts();
+  return paginate(posts, { pageSize: siteConfig.blog.postsPerPage });
+}) satisfies GetStaticPaths;
+
+const { page } = Astro.props as { page: Page<Post> };
+const { title, description } = siteConfig.blog;
+const isFirst = page.currentPage === 1;
+const pageTitle = isFirst ? title : `${title}, page ${page.currentPage} of ${page.lastPage}`;
+const crumbs = [{ label: 'Home', href: '/' }];
+
+const blogSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Blog',
+  name: `${siteConfig.name} ${title}`,
+  description,
+  url: new URL('/blog/', siteConfig.url).href,
+  blogPost: page.data.map((post) => ({
+    '@type': 'BlogPosting',
+    headline: post.data.title,
+    url: new URL(postUrl(post), siteConfig.url).href,
+    datePublished: post.data.pubDate.toISOString(),
+  })),
+};
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={isFirst ? description : `${description} Page ${page.currentPage}.`}
+  bodyClass="page-blog"
+  schema={[breadcrumbSchema([...crumbs, { label: title, href: '/blog/' }]), blogSchema]}
+>
+  <Fragment slot="head">
+    {page.url.prev && <link rel="prev" href={new URL(page.url.prev, siteConfig.url).href} />}
+    {page.url.next && <link rel="next" href={new URL(page.url.next, siteConfig.url).href} />}
+    <link rel="alternate" type="application/rss+xml" title={`${siteConfig.name} ${title}`} href="/rss.xml" />
+  </Fragment>
+
+  <PageHero
+    title={isFirst ? title : `${title}: page ${page.currentPage}`}
+    eyebrow="Insights & resources"
+    lead={description}
+    crumbs={crumbs}
+  />
+
+  <section class="section blog-archive">
+    <div class="container container--wide">
+      {
+        page.data.length > 0 ? (
+          <div class="masonry masonry--blog">
+            {page.data.map((post, index) => (
+              <PostCard post={post} eager={index < 4} />
+            ))}
+          </div>
+        ) : (
+          <p class="blog-archive__empty">No posts yet. Check back soon.</p>
+        )
+      }
+      <Pagination page={page} base="/blog/" />
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>
