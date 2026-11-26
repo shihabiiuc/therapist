@@ -55,7 +55,8 @@ const calendlyHtml = calendlyEmbed.replace(/<script\b/g, '<script data-astro-rer
 
       <div class="book__form-wrap" data-reveal data-reveal-delay="1">
         <!--
-          Netlify Forms: Netlify detects this form at deploy time thanks to `data-netlify="true"`.
+          Netlify Forms: Netlify detects this form at deploy time thanks to the `netlify` attribute
+          (form detection must be enabled in the Netlify dashboard).
           Submissions appear in your Netlify dashboard under Forms. The hidden "form-name" field is required.
           `data-astro-reload` makes the browser submit the form normally instead of through the client-side router.
         -->
@@ -64,7 +65,7 @@ const calendlyHtml = calendlyEmbed.replace(/<script\b/g, '<script data-astro-rer
           name={consultForm.name}
           method="POST"
           action={consultForm.successPath}
-          data-netlify="true"
+          netlify
           netlify-honeypot="bot-field"
           data-astro-reload
         >

@@ -3,7 +3,9 @@
 A calm, warm and SEO-ready Astro theme for therapists, counselors, psychologists and coaches. It ships with a services
 archive that grows with you, a Netlify-ready consult form, a Calendly embed and gentle, accessible animations.
 
-![Therapist theme preview](public/og-image.jpg)
+![Therapist theme preview](screenshots/cover.png)
+
+**[Live demo →](https://therapist-astro.netlify.app/)**
 
 ## Features
 
@@ -44,6 +46,7 @@ Open http://localhost:4321.
 | `npm run dev`     | Start the local dev server             |
 | `npm run build`   | Build the production site to `./dist/` |
 | `npm run preview` | Preview the production build locally   |
+| `npm run check`   | Type-check all `.astro` and `.ts` files |
 
 ## Make it yours
 
@@ -149,7 +152,7 @@ The form on `/book-free-consult/` works out of the box when the site is deployed
 Netlify detects it at deploy time and lists submissions under **Forms** in your dashboard. Turn on email notifications
 there to get each request in your inbox.
 
-Hosting somewhere else? Change the form's `action` to a service such as Formspree, or remove the `data-netlify`
+Hosting somewhere else? Change the form's `action` to a service such as Formspree, or remove the `netlify`
 attributes and connect your own handler.
 
 > **Privacy note:** Netlify Forms is not a HIPAA-compliant service. The form asks visitors not to include detailed
@@ -167,7 +170,15 @@ The theme builds to static files and runs on any static host. For Netlify:
 1. Push the project to GitHub.
 2. In Netlify, choose **Add new site → Import an existing project** and pick the repository.
 3. Netlify detects Astro automatically (build command `npm run build`, publish directory `dist`).
-4. Set `url` in `src/site.config.ts` to your final domain.
+4. **Turn on form detection:** in Netlify go to **Site configuration → Forms** and click **Enable form detection**,
+   then redeploy (**Deploys → Trigger deploy → Deploy site**). Without this step the consult form returns a 404.
+5. Set `url` in `src/site.config.ts` to your final domain.
+
+## Screenshots
+
+| Services | Blog | Book Free Consult |
+| :---: | :---: | :---: |
+| ![Services page](screenshots/services.png) | ![Blog archive](screenshots/blog.png) | ![Book Free Consult page](screenshots/book.png) |
 
 ## Image credits
 
