@@ -34,7 +34,17 @@ archive that grows with you, a Netlify-ready consult form, a Calendly embed and 
 
 Requires Node.js `>=22.23.4` (see `.nvmrc`).
 
+Create a new project from this theme:
+
 ```sh
+npm create astro@latest -- --template shihabiiuc/therapist
+```
+
+Or clone the repository and install the dependencies yourself:
+
+```sh
+git clone https://github.com/shihabiiuc/therapist.git my-practice
+cd my-practice
 npm install
 npm run dev
 ```
